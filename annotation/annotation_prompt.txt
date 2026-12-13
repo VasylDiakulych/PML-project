@@ -1,0 +1,38 @@
+Instructions given to the blind second annotator (one fresh call per batch of 10 rows).
+The call saw only this text: no first-annotator labels and no earlier discussion.
+Prompt = RULES + "\n\nROWS:\n\n" + the 10 rows in the format shown below.
+
+==================== RULES ====================
+You are annotating explanations produced by a recommender system. For each row you get:
+- EXPLANATION: generated text saying why a target user would enjoy a target business.
+- TARGET PROFILES: a profile of the target business and of the target user. These are always in the prompt the generator saw. They are NOT evidence.
+- EVIDENCE CARDS: units retrieved from an interaction graph and also given to the generator:
+  U1, U2 = profiles of other, similar users; I1, I2 = profiles of other, related businesses;
+  P1, P2 = paths of visits linking the target user to the target business (users and businesses along the way).
+
+For each row decide:
+1. "uses": does the explanation contain a specific idea that appears in at least one evidence card AND does not appear in the target profiles?
+   - Paraphrases count (e.g. "noodle spots" can match a card mentioning ramen).
+   - If the idea is also in the target profiles, it does NOT count: the generator did not need the card for it.
+   - Generic praise does NOT count: delicious food, great or friendly service, friendly staff, nice or cozy atmosphere, overall experience, variety of options, great value, and similar phrases that fit almost any business.
+   Answer "yes", "no", or "unsure".
+2. "units": if "yes", every card id (U1, U2, I1, I2, P1, P2) that contains the idea; otherwise [].
+3. "notin": short phrases copied from the explanation that are supported by nothing in the prompt (neither profiles nor cards). Include specific dishes, features, places or facts, and claims about the user's own past experiences or habits. Do not include generic praise. Use [] if none.
+4. "reason": one short sentence.
+
+Return ONLY a JSON array with one object per row, in the given order:
+[{"id": <row id>, "uses": "yes"|"no"|"unsure", "units": [...], "notin": [...], "reason": "..."}]
+
+==================== ROWS (example of one row, pilot id 926, Etch) ====================
+
+### ROW id=926
+EXPLANATION: The user would enjoy Etch for its delicious food, great service, and the opportunity to try new dishes like the fried chicken and cauliflower. The variety of options, including the unique cauliflower dish, would make the dining experience enjoyable and memorable.
+TARGET BUSINESS (Etch): Users who enjoy a variety of flavorful dishes, vegetarian and vegan options, good drinks, and a lively yet casual dining atmosphere with excellent service would appreciate Etch in Nashville.
+TARGET USER: This user is likely to enjoy dining out at restaurants with great food, excellent service, and a consistent dining experience. They appreciate diverse beer selections, hearty brunch buffets, good wine options, and quality, flavorful food. The user also enjoys a friendly and lively atmosphere with attentive staff.
+EVIDENCE CARDS:
+U1: The user is likely to enjoy businesses that offer quality food, upscale yet casual atmosphere, unique menu options, and excellent service, with a focus on brunch options. They also appreciate cafes with trendy decor, a variety of food and drink options, and a quiet atmosphere.
+U2: The user enjoys unique dining experiences with excellent food, friendly staff, and interactive elements like watching chefs prepare meals. They appreciate good quality food, diverse menu options, and vibrant ambiance, making them likely to enjoy similar high-end dining establishments.
+I1: Fans of unique and artisanal cocktails, delicious food with a twist, charming atmospheres, and a mix of upscale and casual dining experiences would enjoy this trendy Nashville restaurant and bar.
+I2: Users who enjoy relaxed atmospheres, French cuisine, and quality, flavorful food would appreciate Table 3 in Nashville. The older, quieter crowd seeking a quiet dining experience without distractions would also find this restaurant appealing.
+P1: User (Profile: This user is likely to enjoy dining out at restaurants with great food, excellent service, and a consistent dining experience. They appreciate diverse beer selections, hearty brunch buffets, good wine options, and quality, flavorful food. The user also enjoys a friendly and lively atmosphere with attentive staff.) -> buys -> Item (Profile: Fans of unique and artisanal cocktails, delicious food with a twist, charming atmospheres, and a mix of upscale and casual dining experiences would enjoy this trendy Nashville restaurant and bar.) -> bought by -> User (Profile: This user is likely to enjoy businesses that offer unique experiences, such as author-signed bookstores, spacious music venues with diverse acts, international grocery stores with a variety of foods, and family-owned cafes serving fresh, natural dishes.) -> buys -> Item (Profile: Users who enjoy tasty food, unique burger options, consistent quality, diverse menu, neat atmosphere, and good service at mid-range to higher price points would appreciate Ted's Montana Grill in Nashville.) -> bought by -> User (Profile: This user is likely to enjoy businesses offering a mix of authentic international cuisine, craft beers with special offers, upscale counter-style dining with unique menu options, and a variety of pancake flavors with efficient service.) -> buys -> Item (Profile: Users who enjoy a variety of flavorful dishes, vegetarian and vegan options, good drinks, and a lively yet casual dining atmosphere with excellent service would appreciate Etch in Nashville.)
+P2: User (Profile: This user is likely to enjoy dining out at restaurants with great food, excellent service, and a consistent dining experience. They appreciate diverse beer selections, hearty brunch buffets, good wine options, and quality, flavorful food. The user also enjoys a friendly and lively atmosphere with attentive staff.) -> buys -> Item (Profile: Users who enjoy relaxed atmospheres, French cuisine, and quality, flavorful food would appreciate Table 3 in Nashville. The older, quieter crowd seeking a quiet dining experience without distractions would also find this restaurant appealing.) -> bought by -> User (Profile: This user is likely to enjoy businesses with a focus on Southern cuisine, classic New Orleans dishes, American diners, and live music venues with good drinks and a laid-back atmosphere.) -> buys -> Item (Profile: Fans of Southern cuisine, farm-to-table dining, delicious cocktails, and a welcoming atmosphere would enjoy Husk in Nashville.) -> bought by -> User (Profile: This user is likely to enjoy businesses offering a mix of authentic international cuisine, craft beers with special offers, upscale counter-style dining with unique menu options, and a variety of pancake flavors with efficient service.) -> buys -> Item (Profile: Users who enjoy a variety of flavorful dishes, vegetarian and vegan options, good drinks, and a lively yet casual dining atmosphere with excellent service would appreciate Etch in Nashville.)

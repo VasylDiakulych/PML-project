@@ -1,0 +1,2 @@
+condition       n    identical  word_change  bert_change      gt_base       gt_new
+per-row results written to ~/grefer-faith/runs/reorder/per_row.csv

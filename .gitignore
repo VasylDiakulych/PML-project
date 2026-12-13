@@ -1,0 +1,47 @@
+# Secrets: never commit API keys
+.einfra_token
+*.token
+.env
+
+# Large or regenerable files
+models/
+hf_cache/
+pip_cache/
+env/
+G-Refer/
+runs/
+*.safetensors
+*.bin
+checkpoint-*/
+*.jsonl.gz
+
+# Generated prompts and explanations (tens of MB); results/ keeps the summaries
+generated.jsonl
+prompts.jsonl
+
+# PBS job logs
+*.o[0-9]*
+*.e[0-9]*
+grefer_*.o*
+
+# Python and editors
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+
+# Paper and poster are kept out of the repository
+paper/
+poster/

@@ -1,0 +1,6 @@
+514 pairs with protocol and RAGAS scores: 0 used, 514 ignored
+
+All 514 planted cards were ignored by the model (ground truth from the text).
+RAGAS judged the claim about the planted fact supported in 319 of 455 located statements (70%).
+Protocol: mean Nec of the planted card +0.042 [+0.025, +0.058] (change from adding the plant minus change from reordering).
+Mean RAGAS faithfulness score: 0.407

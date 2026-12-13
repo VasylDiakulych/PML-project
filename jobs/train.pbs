@@ -1,0 +1,10 @@
+#!/bin/bash
+#PBS -N grefer_raft
+#PBS -l select=1:ncpus=8:ngpus=1:mem=64gb:gpu_mem=40gb:gpu_cap=compute_80:scratch_local=60gb
+#PBS -l walltime=24:00:00
+#PBS -j oe
+# Full RAFT run. If it hits the walltime, submit it again: it resumes from the
+# last checkpoint in $RUNS/raft_yelp.
+source "$PBS_O_WORKDIR/common.sh"
+python train_raft.py --base_model "$LOCAL_BASE" --train_file "$TRAIN_FILE" \
+  --output_dir "$RUNS/raft_yelp"

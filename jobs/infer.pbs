@@ -1,0 +1,15 @@
+#!/bin/bash
+#PBS -N grefer_infer
+#PBS -l select=1:ncpus=4:ngpus=1:mem=48gb:gpu_mem=40gb:gpu_cap=compute_80:scratch_local=40gb
+#PBS -l walltime=12:00:00
+#PBS -j oe
+# Baseline explanations for the Yelp test set, then the reproduction check.
+source "$PBS_O_WORKDIR/common.sh"
+python generate.py --base_model "$LOCAL_BASE" --adapter "$ADAPTER" \
+  --input "$TEST_FILE" --output "$RUNS/test_baseline.jsonl"
+python evidence.py "$RUNS/test_baseline.jsonl"
+python eval_bertscore.py \
+  released="$GREFER/gen_explanations/G-Refer/yelp_pred.jsonl" \
+  ours="$RUNS/test_baseline.jsonl" | tee "$RUNS/reproduction_bertscore.txt"
+python phrase_stats.py released="$GREFER/gen_explanations/G-Refer/yelp_pred.jsonl" \
+  ours="$RUNS/test_baseline.jsonl" | tee "$RUNS/phrase_stats.txt"

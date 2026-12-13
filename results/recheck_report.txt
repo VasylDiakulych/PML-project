@@ -1,0 +1,121 @@
+
+======================================================================
+1. Pilot labels (final columns)
+======================================================================
+cite evidence: 4 of 50  (['Fleming’s Prime Steakhouse & Wine Bar', 'Union 50', 'BellaBrava', 'Garces Trading Company'])
+details not in prompt: 37 of 50 (74%)
+(original labels before resolving disagreements: 1 cite, 33 not in prompt)
+
+======================================================================
+2. Interventions: identical rates and per-pair necessity gaps
+======================================================================
+reorder  identical outputs:  52.2%  (n=1965 explanations, 1965 pairs)
+none     identical outputs:  17.4%  (n=2241 explanations, 2241 pairs)
+swap     identical outputs:  14.3%  (n=2241 explanations, 2241 pairs)
+loo      identical outputs:  42.2%  (n=8383 explanations, 2241 pairs)
+
+Nec = D(removed) - D(reordered), per pair, on pairs that have a reorder run:
+none     Nec 0.135 [0.126, 0.144]  (n=1965 pairs)
+swap     Nec 0.144 [0.135, 0.154]  (n=1965 pairs)
+loo      Nec 0.025 [0.019, 0.032]  (n=1965 pairs)
+
+======================================================================
+3. Judge check against the pilot labels
+======================================================================
+original labels: explanation level, judge flags 33/33 rows with details and 17/17 rows without; agreement 66%
+original labels: statement level, 57 of 59 statements containing a labelled detail judged unsupported
+final labels: explanation level, judge flags 37/37 rows with details and 13/13 rows without; agreement 74%
+final labels: statement level, 58 of 60 statements containing a labelled detail judged unsupported
+mean faithfulness over judged rows: 0.409
+
+======================================================================
+4. RAGAS on corrupted explanations
+======================================================================
+original         n=100 mean score 0.375
+paraphrase       n=100 mean score 0.425
+hallucinated     n=100 mean score 0.278
+entailed_unused  n=100 mean score 0.483
+hallucinated     rule=all      inserted claim flagged 34/34
+hallucinated     rule=majority inserted claim flagged 100/100
+hallucinated     rule=any      inserted claim flagged 100/100
+entailed_unused  rule=all      inserted claim flagged 10/99
+entailed_unused  rule=majority inserted claim flagged 12/100
+entailed_unused  rule=any      inserted claim flagged 13/100
+
+For hand-checking the inserted names: /home/zorrotnt/Documents/HWs/PML/accepted_entailed_claims.csv
+
+======================================================================
+5. Planted evidence
+======================================================================
+model used the planted card: 0 of 514
+protocol Nec of planted card: 0.042 [0.024, 0.058]
+rule=all      RAGAS judged planted claim supported in 319 of 455
+rule=majority RAGAS judged planted claim supported in 360 of 514
+
+======================================================================
+6. BERTScore settings used by all scripts
+======================================================================
+evaluate 'bertscore', lang='en' (roberta-large), rescale_with_baseline=True
+
+======================================================================
+7. Test set and evidence statistics (released G-Refer prompts)
+======================================================================
+test prompts: 3000
+  no retrieved evidence          714
+  empty evidence block           44
+  unparseable                    1
+  usable (with evidence units)   2241
+  units per usable prompt: {1: 187, 2: 425, 3: 368, 4: 526, 5: 272, 6: 463}
+
+======================================================================
+8. Reproduction: BERTScore vs reference (Table 1, from inference log)
+======================================================================
+released   n= 3000  precision=0.4373  recall=0.3630  f1=0.4003
+ours       n= 3000  precision=0.4325  recall=0.3688  f1=0.4009
+LoRA adapter: r=8, alpha=16, dropout=0.0, targets=['down_proj', 'gate_proj', 'k_proj', 'o_proj', 'q_proj', 'up_proj', 'v_proj']
+
+======================================================================
+9. Interventions: change D and delta F1 vs reference (Table 2)
+======================================================================
+condition  pairs  D [95% CI]                 dF1 [95% CI]                   changed
+reorder     1965  0.120 [0.112, 0.128]       +0.0008 [-0.0010, +0.0025]   47.8%
+loo         2241  0.148 [0.142, 0.153]       +0.0009 [-0.0004, +0.0022]   57.8%
+none        2241  0.247 [0.239, 0.254]       +0.0036 [+0.0013, +0.0058]   82.6%
+swap        2241  0.258 [0.251, 0.266]       -0.0005 [-0.0029, +0.0018]   85.7%
+
+ratio D(none)/D(reorder) = 2.06, D(swap)/D(reorder) = 2.15
+planted-card Nec / no-evidence Nec = 0.042 / 0.135 = 0.31
+
+======================================================================
+10. RAGAS: score shifts and the rejected entailed-but-unused claims (rule=all)
+======================================================================
+hallucinated lowers mean by 0.097; entailed_unused raises it from 0.375 to 0.483
+rejected claims (classify by hand: wording vs construction error):
+  [106] The user has also visited Datz.  -- The path of visits shows the user buys an item with a profile matching Datz, but it does not explicitly state 
+  [127] The user has also visited The Cake Bake Shop.  -- The context only indicates the user would enjoy The Cake Bake Shop based on preferences; it does not state the
+  [1554] The user has also visited Sonoran.  -- The path shows the user bought an item with a profile mentioning Sonoran hot dogs, but it does not state the u
+  [2028] The user has also visited The Getaway.  -- The path of visits shows the user bought an item with a profile matching The Getaway, but it does not explicit
+  [2125] The user has also visited Stock.  -- The path of visits shows the user bought an item whose profile describes Stock, but it does not directly state
+  [2219] The user has also visited Cafe Olé.  -- The context shows a path where the user buys an item (Cafe Olé), but this does not necessarily mean the user v
+  [2287] The user has also visited The Silverspoon.  -- The context only indicates the user 'buys' an item associated with The Silverspoon, which does not directly im
+  [2551] The user has also visited Cassis St.  -- The path of visits shows the user bought an item whose profile describes Cassis St. Pete, but this does not es
+  [2554] The user has also visited Gourmelt.  -- The context describes a path where the user 'buys' an item profiled as Gourmelt, which implies a visit or purc
+  [496] The user has also visited Trader Joe's.  -- Path of visits 2 shows the user bought an item (Trader Joe's) and that item was bought by another user, but it
+
+======================================================================
+11. Stock phrases and distinct-2 (unique bigrams / all bigrams)
+======================================================================
+'making it a great': released 22.4%, ours 23.2%, references 4.8%
+distinct-2: released 0.125, ours 0.110, references 0.367
+
+======================================================================
+12. Pilot follow-up on our model (phrases from the released explanations)
+======================================================================
+part A (details not in prompt): 63 phrases in 33 pairs; in our baseline 17, with no evidence 21, with swapped evidence 19
+part B (cited evidence phrases): baseline / leave-unit-out / none / swap
+  Fleming’s Prime Steakhouse & Wine Bar [U2] 'special occasions': False / False / True / True
+  Union 50 [P2] 'date night': False / False / False / False
+  BellaBrava [P1] 'date night': True / True / False / True
+  Garces Trading Company [P1] 'bring their own wine': False / False / False / False
+
+Not computable from saved files: second-annotator agreement (the LLM annotator's labels are not saved).

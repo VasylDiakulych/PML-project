@@ -1,0 +1,18 @@
+#!/bin/bash
+#PBS -N grefer_ragas
+#PBS -l select=1:ncpus=4:mem=8gb
+#PBS -l walltime=8:00:00
+#PBS -j oe
+# RAGAS judge via the e-INFRA CZ API (no GPU needed): judge check on the pilot,
+# corrupted set, RAGAS on it. Re-submitting continues where it stopped.
+set -euo pipefail
+source "$PBS_O_WORKDIR/../setup/config.sh"
+set +u; module add mambaforge; mamba activate "$ENV"; set -u
+cd "$CODE/src"
+MODEL=${MODEL:-deepseek-v4.1-flash}
+OUT=$RUNS/corrupted
+mkdir -p "$OUT"
+python judge_check.py "$CODE/annotation/pilot_labels.csv" --models "$MODEL" --out "$RUNS/judge_check" | tee "$RUNS/judge_check_summary_$MODEL.txt"
+[ -f "$OUT/corrupted.jsonl" ] || python make_corrupted.py "$RUNS/test_baseline.jsonl" \
+    "$RUNS/interventions/generated.jsonl" "$RUNS/reorder/generated.jsonl" "$OUT/corrupted.jsonl" --n 100
+python run_ragas.py "$OUT/corrupted.jsonl" "$OUT/ragas_$MODEL.jsonl" --model "$MODEL" | tee "$OUT/summary_$MODEL.txt"

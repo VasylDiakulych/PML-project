@@ -1,0 +1,15 @@
+#!/bin/bash
+#PBS -N grefer_reorder
+#PBS -l select=1:ncpus=4:ngpus=1:mem=48gb:gpu_mem=40gb:gpu_cap=compute_80:scratch_local=40gb
+#PBS -l walltime=4:00:00
+#PBS -j oe
+# Calibration control: same evidence, reversed order. Measures how much explanations
+# change from a content-preserving edit alone (~30-45 min on an A100).
+source "$PBS_O_WORKDIR/common.sh"
+OUT=$RUNS/reorder
+mkdir -p "$OUT"
+[ -f "$OUT/prompts.jsonl" ] || python make_interventions.py "$RUNS/test_baseline.jsonl" "$OUT/prompts.jsonl" --conditions reorder
+python generate.py --base_model "$LOCAL_BASE" --adapter "$ADAPTER" \
+  --input "$OUT/prompts.jsonl" --output "$OUT/generated.jsonl"
+python compare_interventions.py "$OUT/generated.jsonl" --csv "$OUT/per_row.csv" | tee "$OUT/summary.txt"
+python bootstrap_stats.py "$RUNS/interventions/per_row.csv" "$OUT/per_row.csv" | tee "$OUT/bootstrap.txt"

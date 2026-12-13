@@ -1,0 +1,14 @@
+#!/bin/bash
+#PBS -N grefer_interv
+#PBS -l select=1:ncpus=4:ngpus=1:mem=48gb:gpu_mem=40gb:gpu_cap=compute_80:scratch_local=40gb
+#PBS -l walltime=12:00:00
+#PBS -j oe
+# Main intervention experiment on all test pairs with evidence (~12,900 generations,
+# about 4-5 h on an A100). If it hits the walltime, submit again: generation resumes.
+source "$PBS_O_WORKDIR/common.sh"
+OUT=$RUNS/interventions
+mkdir -p "$OUT"
+[ -f "$OUT/prompts.jsonl" ] || python make_interventions.py "$RUNS/test_baseline.jsonl" "$OUT/prompts.jsonl"
+python generate.py --base_model "$LOCAL_BASE" --adapter "$ADAPTER" \
+  --input "$OUT/prompts.jsonl" --output "$OUT/generated.jsonl"
+python compare_interventions.py "$OUT/generated.jsonl" --csv "$OUT/per_row.csv" | tee "$OUT/summary.txt"

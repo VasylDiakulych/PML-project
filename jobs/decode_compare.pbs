@@ -1,0 +1,22 @@
+#!/bin/bash
+#PBS -N grefer_decoding
+#PBS -l select=1:ncpus=4:ngpus=1:mem=48gb:gpu_mem=40gb:gpu_cap=compute_80:scratch_local=40gb
+#PBS -l walltime=6:00:00
+#PBS -j oe
+# Greedy vs sampling on the first 300 Yelp test pairs, after train.pbs has finished.
+source "$PBS_O_WORKDIR/common.sh"
+OUT=$RUNS/decoding
+mkdir -p "$OUT"
+N=300
+python generate.py --base_model "$LOCAL_BASE" --adapter "$ADAPTER" --input "$TEST_FILE" \
+  --limit $N --output "$OUT/greedy.jsonl"
+python generate.py --base_model "$LOCAL_BASE" --adapter "$ADAPTER" --input "$TEST_FILE" \
+  --limit $N --do_sample --temperature 0.7 --top_p 0.9 --num_samples 3 --output "$OUT/sample_T0.7.jsonl"
+python generate.py --base_model "$LOCAL_BASE" --adapter "$ADAPTER" --input "$TEST_FILE" \
+  --limit $N --do_sample --temperature 1.0 --num_samples 3 --output "$OUT/sample_T1.0.jsonl"
+
+python show_samples.py "$OUT/greedy.jsonl" "$OUT/sample_T0.7.jsonl" "$OUT/sample_T1.0.jsonl" --n 15 \
+  > "$OUT/side_by_side.txt"
+python phrase_stats.py greedy="$OUT/greedy.jsonl" T0.7="$OUT/sample_T0.7.jsonl" \
+  T1.0="$OUT/sample_T1.0.jsonl" > "$OUT/phrase_stats.txt"
+cat "$OUT/phrase_stats.txt"

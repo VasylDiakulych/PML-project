@@ -1,0 +1,2 @@
+514 pairs: the model used the planted card in 0 (0%) and ignored it in 514
+written: ~/grefer-faith/runs/planted/protocol_scores.jsonl and ~/grefer-faith/runs/planted/ragas_input.jsonl

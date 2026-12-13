@@ -1,0 +1,14 @@
+#!/bin/bash
+#PBS -N grefer_planted
+#PBS -l select=1:ncpus=4:ngpus=1:mem=48gb:gpu_mem=40gb:gpu_cap=compute_80:scratch_local=40gb
+#PBS -l walltime=4:00:00
+#PBS -j oe
+# Planted evidence, GPU part: 514 pairs x 2 prompts (~20-30 min), then ground truth
+# and protocol scores. Afterwards submit planted_ragas.pbs.
+source "$PBS_O_WORKDIR/common.sh"
+OUT=$RUNS/planted
+mkdir -p "$OUT"
+[ -f "$OUT/prompts.jsonl" ] || python make_planted.py "$RUNS/test_baseline.jsonl" "$OUT/prompts.jsonl"
+python generate.py --base_model "$LOCAL_BASE" --adapter "$ADAPTER" \
+  --input "$OUT/prompts.jsonl" --output "$OUT/generated.jsonl"
+python score_planted.py "$OUT/generated.jsonl" "$OUT" | tee "$OUT/ground_truth.txt"

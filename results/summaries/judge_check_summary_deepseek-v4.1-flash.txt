@@ -1,0 +1,8 @@
+
+== deepseek-v4.1-flash: 50 of 50 judged (0 errors)
+  agreement with manual label: 66%
+  manual 'found nowhere' rows flagged by judge: 33 of 33
+  rows without such details flagged anyway:     17 of 17
+  mean faithfulness score: 0.409
+
+Details per row: ~/grefer-faith/runs/judge_check/<model>.jsonl

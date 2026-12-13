@@ -1,0 +1,14 @@
+#!/bin/bash
+#PBS -N grefer_planted_ragas
+#PBS -l select=1:ncpus=4:mem=8gb
+#PBS -l walltime=8:00:00
+#PBS -j oe
+# Planted evidence, API part: RAGAS on the 514 explanations, then protocol vs RAGAS.
+set -euo pipefail
+source "$PBS_O_WORKDIR/../setup/config.sh"
+set +u; module add mambaforge; mamba activate "$ENV"; set -u
+cd "$CODE/src"
+MODEL=${MODEL:-deepseek-v4.1-flash}
+OUT=$RUNS/planted
+python run_ragas.py "$OUT/ragas_input.jsonl" "$OUT/ragas_$MODEL.jsonl" --model "$MODEL" > "$OUT/ragas_log.txt"
+python planted_eval.py "$OUT/protocol_scores.jsonl" "$OUT/ragas_$MODEL.jsonl" | tee "$OUT/result.txt"

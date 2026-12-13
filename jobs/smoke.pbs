@@ -1,0 +1,14 @@
+#!/bin/bash
+#PBS -N grefer_smoke
+#PBS -l select=1:ncpus=4:ngpus=1:mem=48gb:gpu_mem=40gb:gpu_cap=compute_80:scratch_local=40gb
+#PBS -l walltime=1:30:00
+#PBS -j oe
+# Tiny end-to-end run: 200 training examples, 20 generations. Submit from jobs/:
+#   cd $PROJ/code/jobs && qsub smoke.pbs
+source "$PBS_O_WORKDIR/common.sh"
+python train_raft.py --base_model "$LOCAL_BASE" --train_file "$TRAIN_FILE" \
+  --output_dir "$RUNS/smoke" --max_train_samples 200 --epochs 1 --save_steps 1000
+python generate.py --base_model "$LOCAL_BASE" --adapter "$RUNS/smoke/adapter" \
+  --input "$TEST_FILE" --output "$RUNS/smoke/test_20.jsonl" --limit 20
+python evidence.py "$RUNS/smoke/test_20.jsonl"
+head -c 1500 "$RUNS/smoke/test_20.jsonl"

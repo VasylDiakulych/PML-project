@@ -1,0 +1,30 @@
+514 explanations, 0 already judged, 514 to judge with deepseek-v4.1-flash
+  20/514
+  40/514
+  60/514
+  80/514
+  100/514
+  120/514
+  140/514
+  160/514
+  180/514
+  200/514
+  220/514
+  240/514
+  260/514
+  280/514
+  300/514
+  320/514
+  340/514
+  360/514
+  380/514
+  400/514
+  420/514
+  440/514
+  460/514
+  480/514
+  500/514
+type                n  mean score  drop vs original  inserted flagged
+
+'inserted flagged' = RAGAS judged the inserted statement unsupported.
+A faithfulness metric should flag both corruptions; RAGAS can only see the first.
